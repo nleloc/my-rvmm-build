@@ -778,7 +778,7 @@ build_rv() {
 		fi
 	fi
 
-	local sig_op sig_src="$stock_apk" sig_dir="${TEMP_DIR}/tmp.${pkg_name}-${version_f}-${arch_f}-sig"
+  local sig_op sig_src="$stock_apk" sig_file="${TEMP_DIR}/tmp.${pkg_name}-${version_f}-${arch_f}.sigblock"
 	if [ -f "${stock_apk}.apkm" ]; then
 		rm -rf "${stock_apk}-zip" || :
 		unzip -j "${stock_apk}.apkm" -d "${stock_apk}-zip" >/dev/null
@@ -789,10 +789,9 @@ build_rv() {
 		rm -rf "${stock_apk}-zip" || :
 		return 0
 	fi
-	get_apkeditor || return 1
-	if ! sig_op=$(java -jar "$TEMP_DIR/apkeditor.jar" d -t sig -i "$sig_src" -sig "$sig_dir" -f 2>&1); then
-		epr "APKEditor sig backup failed '$sig_src': $sig_op"
-		rm -rf "${stock_apk}-zip" "$sig_dir" || :
+	if ! sig_op=$(python3 .github/apk_sig.py extract "$sig_src" "$sig_file" 2>&1); then
+		epr "APK sig backup failed '$sig_src': $sig_op"
+		rm -rf "${stock_apk}-zip" "$sig_file" || :
 		return 0
 	fi
 	rm -rf "${stock_apk}-zip" || :
@@ -960,17 +959,17 @@ build_rv() {
 			pr "Built ${table} (root): '${BUILD_DIR}/${module_output}'"
 
 			local corepatch_output="${BUILD_DIR}/${app_name_l}-${rv_brand_f}-corepatch-v${version_f}-${cur_arch_f}.apk"
-			if sig_op=$(java -jar "$TEMP_DIR/apkeditor.jar" b -t sig -i "$cur_apk" -sig "$sig_dir" -o "$corepatch_output" -f 2>&1); then
+      if sig_op=$(python3 .github/apk_sig.py apply "$cur_apk" "$sig_file" "$corepatch_output" 2>&1); then
 				pr "Built ${table} (CorePatch): '${corepatch_output}'"
 			else
-				epr "APKEditor sig apply failed '${table}': $sig_op"
+        epr "APK sig apply failed '${table}': $sig_op"
 				rm -f "$corepatch_output"
 			fi
 			[ "$cur_apk" != "$patched_apk" ] && rm -f "$cur_apk" || :
 			rm -rf "$base_template" || :
 		done
 	done
-	rm -rf "$sig_dir" || :
+  rm -f "$sig_file" || :
 }
 
 list_args() { tr -d '\t\r' <<<"$1" | tr -s ' ' | sed 's/" "/"\n"/g' | sed 's/\([^"]\)"\([^"]\)/\1'\''\2/g' | grep -v '^$' || :; }
