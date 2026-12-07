@@ -26,5 +26,5 @@ Patches: MorpheApp/morphe-patches/patches-2.5.0.mpp
 Patches: RookieEnough/De-Vanced/patches-1.6.6.mpp  
 [Changelog](https://github.com/RookieEnough/De-Vanced/releases/tag/v1.6.6)
 
-Patches: toidicakhia/morphe-app-patches/patches-1.13.0.mpp  
-[Changelog](https://github.com/toidicakhia/morphe-app-patches/releases/tag/v1.13.0)  
+Patches: toidicakhia/morphe-app-patches/patches-1.13.1.mpp  
+[Changelog](https://github.com/toidicakhia/morphe-app-patches/releases/tag/v1.13.1)  
