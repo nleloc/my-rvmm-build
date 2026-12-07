@@ -47,9 +47,9 @@ patches-source = "toidicakhia/morphe-app-patches"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/locket-labs-inc/locket-widget"
 dpi = "120-640dpi"
 arch = "arm64-v8a"
-included-patches = "'Unsend any message'"
-excluded-patches = """\
-'Faster camera shutter' \
-'Bypass SSL pinning' \
-'Spoof Firebase signing certificate' \
+included-patches = """\
+'Default quick reaction' \
+'Keep unsent messages' \
+'Keep deleted Lockets' \
 """
+excluded-patches = "'Upload size debug'"
