@@ -1,5 +1,6 @@
 Gboard: 18.5.4.993608717-release-arm64-v8a  
 GooglePhotos: 7.92.0.977185651  
+Locket: 1.247.3  
 YouTube-Morphe: 21.35.448  
 
 I will NOT build non-root apk as i don't use it, checkout [revanced-magisk-module](https://github.com/j-hc/revanced-magisk-module/releases) for non-root apk  
