@@ -154,9 +154,9 @@ wait
 _clean_tmp
 if [ -z "$(ls -A1 "${BUILD_DIR}")" ]; then abort "All builds failed."; fi
 
-log "\nFor non-root APKs, please use the original [revanced-magisk-module](https://github.com/j-hc/revanced-magisk-module/releases) repo"
-log "Use [HMA-OSS](https://github.com/frknkrc44/HMA-OSS/releases) to hide apps from Play Store to prevent updates."
-log "\n> [!WARNING]\n> CorePatch variant APKs require [CorePatch](https://github.com/LSPosed/CorePatch/releases) (LSPosed) or [PMPatch](https://github.com/vova7878-modules/PMPatch/releases) to install."
+log "\nI will NOT build non-root apk as i don't use it, checkout [revanced-magisk-module](https://github.com/j-hc/revanced-magisk-module/releases) for non-root apk"
+log "Use [HMA-OSS](https://github.com/frknkrc44/HMA-OSS/releases) to hide apps from Play Store to prevent updates. (CorePatch variant don't need it)"
+log "\n> [!WARNING]\n> NoMount variant require [NoMount](https://github.com/maxsteeel/nomount) to install.  \n> CorePatch variant require [CorePatch](https://github.com/LSPosed/CorePatch/releases) (LSPosed) or [PMPatch](https://github.com/vova7878-modules/PMPatch/releases) to install."
 log "\n[rvmm-nm-build](https://github.com/nleloc/rvmm-nm-build)\n"
 log "$(cat "$TEMP_DIR"/*/changelog.md)"
 
