@@ -289,7 +289,7 @@ get_patch_last_supported_ver() {
 		local ver vers="" NL=$'\n'
 		while IFS= read -r line; do
 			line="${line:1:${#line}-2}"
-			ver=$(sed -n "/^Name: $line\$/,/^\$/p" <<<"$op" | sed -n "/^Compatible versions:\$/,/^\$/p" | tail -n +2)
+      ver=$(sed -n "/^Name: $line\$/,/^$/p" <<<"$op" | sed -n "/^Compatible versions:\$/,/^$/p" | tail -n +2 | sed '/^[A-Za-z].*:/,$d')
 			vers=${ver}${NL}
 		done <<<"$(list_args "$inc_sel")"
 		vers=$(awk '{$1=$1}1' <<<"$vers")
@@ -456,7 +456,7 @@ apkmirror_search() {
 		app_table=$($HTMLQ --text --ignore-whitespace <<<"$node")
 		if [ "$(sed -n 3p <<<"$app_table")" != "$apk_bundle" ]; then continue; fi
 		dlurl=$($HTMLQ --base https://www.apkmirror.com --attribute href "div:nth-child(1) > a:nth-child(1)" <<<"$node")
-    if [[ "$dlurl" == *lite_release* ]]; then continue; fi
+    if [[ "$dlurl" == *lite_release* || "$dlurl" == *-beta-* || "$dlurl" == *-alpha-* ]]; then continue; fi
 		if isoneof "$(sed -n 6p <<<"$app_table")" "${appdpi[@]}" &&
 			isoneof "$(sed -n 4p <<<"$app_table")" "${apparch[@]}"; then
 			echo "$dlurl"

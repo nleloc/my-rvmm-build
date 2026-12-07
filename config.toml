@@ -38,6 +38,7 @@ excluded-patches = """\
 build-mode = "both"
 patches-source = "browzomje/browzomje-patches"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/pinterest/pinterest-one-destination-for-a-world-of-inspiration"
+archive-dlurl = "https://archive.org/download/nrvmm-original-apk/apks/com.pinterest"
 excluded-patches = "'Repair Firebase registration'"
 
 [Locket]
