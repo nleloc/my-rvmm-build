@@ -9,6 +9,7 @@ parallel-jobs = 1
 [YouTube-Morphe]
 app-name = "YouTube"
 build-mode = "both"
+arch = "arm64-v8a"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/youtube"
 archive-dlurl = "https://archive.org/download/jhc-apks/apks/com.google.android.youtube"
 enable-update-checks = true
@@ -17,6 +18,7 @@ enable-update-checks = true
 build-mode = "both"
 patches-source = "RookieEnough/De-Vanced"
 rv-brand = "DeVanced"
+arch = "arm64-v8a"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/photos/"
 archive-dlurl = "https://archive.org/download/jhc-apks/apks/com.google.android.apps.photos"
 enable-update-checks = true
@@ -27,19 +29,22 @@ patches-source = "jasonwu1994/Gboard-patches"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/google-inc/gboard"
 arch = "arm64-v8a"
 excluded-patches = """\
-'Package Rename' \
-'Add Gboard Signature Bypass' \
 'Zhuyin Bottom Row Key Sizes' \
 'Zhuyin Quick Traditional/Simplified Toggle' \
 'Zhuyin Slide Input' \
+"""
+module-excluded-patches = """\
+'Package Rename' \
+'Add Gboard Signature Bypass' \
 """
 
 [Pinterest]
 build-mode = "both"
 patches-source = "browzomje/browzomje-patches"
+arch = "arm64-v8a"
 apkmirror-dlurl = "https://www.apkmirror.com/apk/pinterest/pinterest-one-destination-for-a-world-of-inspiration"
 archive-dlurl = "https://archive.org/download/nrvmm-original-apk/apks/com.pinterest"
-excluded-patches = "'Repair Firebase registration'"
+module-excluded-patches = "'Repair Firebase registration'"
 
 [Locket]
 build-mode = "both"
