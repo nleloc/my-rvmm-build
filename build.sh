@@ -60,7 +60,6 @@ for table_name in $(toml_get_table_names); do
 	enabled=$(toml_get "$t" enabled) || enabled=true
 	vtf "$enabled" "enabled"
 	if [ "$enabled" = false ]; then continue; fi
-	if [ "$(toml_get "$t" build-mode || echo apk)" = apk ]; then continue; fi
 	if ((idx >= PARALLEL_JOBS)); then
 		wait -n
 		idx=$((idx - 1))
@@ -154,10 +153,9 @@ wait
 _clean_tmp
 if [ -z "$(ls -A1 "${BUILD_DIR}")" ]; then abort "All builds failed."; fi
 
-log "\nI will NOT build non-root apk as i don't use it, checkout [revanced-magisk-module](https://github.com/j-hc/revanced-magisk-module/releases) for non-root apk"
 log "Use [HMA-OSS](https://github.com/frknkrc44/HMA-OSS/releases) to hide apps from Play Store to prevent updates. (CorePatch variant don't need it)"
-log "\n> [!WARNING]\n> NoMount variant require [NoMount](https://github.com/maxsteeel/nomount) to install.  \n> CorePatch variant require [CorePatch](https://github.com/LSPosed/CorePatch/releases) (LSPosed) or [PMPatch](https://github.com/vova7878-modules/PMPatch/releases) to install."
-log "\n[rvmm-nm-build](https://github.com/nleloc/rvmm-nm-build)\n"
+log "\n> [!WARNING]\n> NoMount variant require [NoMount](https://github.com/maxsteeel/nomount) to install.  \n> CorePatch variant require [CorePatch](https://github.com/LSPosed/CorePatch/releases) or [PMPatch](https://github.com/vova7878-modules/PMPatch/releases) to install.  \n> Non-root variant may require [MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases) to work."
+log "\n[my-rvmm-build](https://github.com/nleloc/my-rvmm-build)\n"
 log "$(cat "$TEMP_DIR"/*/changelog.md)"
 
 SKIPPED=$(cat "$TEMP_DIR"/skipped 2>/dev/null || :)

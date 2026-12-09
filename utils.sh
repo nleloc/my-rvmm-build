@@ -191,7 +191,6 @@ config_update() {
 		t=$(toml_get_table "$table_name")
 		enabled=$(toml_get "$t" enabled) || enabled=true
 		if [ "$enabled" = "false" ]; then continue; fi
-		if [ "$(toml_get "$t" build-mode || echo apk)" = "apk" ]; then continue; fi
 		PATCHES_SRC=$(toml_get "$t" patches-source) || PATCHES_SRC=$DEF_PATCHES_SRC
 		PATCHES_VER=$(toml_get "$t" patches-version) || PATCHES_VER=$DEF_PATCHES_VER
 		if [[ -v sources["$PATCHES_SRC/$PATCHES_VER"] ]]; then
@@ -749,7 +748,7 @@ build_rv() {
 	elif [ "$mode_arg" = apk ]; then
 		build_mode_arr=(apk)
 	elif [ "$mode_arg" = both ]; then
-		build_mode_arr=(module)
+		build_mode_arr=(apk module)
 	fi
 
 	pr "Choosing version '${version}' for ${table}"
@@ -789,10 +788,12 @@ build_rv() {
 		rm -rf "${stock_apk}-zip" || :
 		return 0
 	fi
-	if ! sig_op=$(python3 .github/apk_sig.py extract "$sig_src" "$sig_file" 2>&1); then
-		epr "APK sig backup failed '$sig_src': $sig_op"
-		rm -rf "${stock_apk}-zip" "$sig_file" || :
-		return 0
+	if isoneof "module" "${build_mode_arr[@]}"; then
+		if ! sig_op=$(python3 .github/apk_sig.py extract "$sig_src" "$sig_file" 2>&1); then
+			epr "APK sig backup failed '$sig_src': $sig_op"
+			rm -rf "${stock_apk}-zip" "$sig_file" || :
+			return 0
+		fi
 	fi
 	rm -rf "${stock_apk}-zip" || :
 	log "${table}: ${version}"
@@ -817,11 +818,7 @@ build_rv() {
 	for build_mode in "${build_mode_arr[@]}"; do
 		patcher_args=("${p_patcher_args[@]}")
 		pr "Building '${table}' in '$build_mode' mode"
-		if [ -n "$microg_patch" ]; then
-			patched_apk="${TEMP_DIR}/${app_name_l}-${rv_brand_f}-${version_f}-${arch_f}-${build_mode}.apk"
-		else
-			patched_apk="${TEMP_DIR}/${app_name_l}-${rv_brand_f}-${version_f}-${arch_f}.apk"
-		fi
+		patched_apk="${TEMP_DIR}/${app_name_l}-${rv_brand_f}-${version_f}-${arch_f}-${build_mode}.apk"
 
 		if [ "$build_mode" = "apk" ]; then
 			if [ -n "$microg_patch" ]; then
@@ -859,13 +856,15 @@ build_rv() {
 			fi
 		fi
 
-		if grep -Fq "Name: Disable Play Store updates" <<<"$list_patches"; then
-			patcher_args+=("-e 'Disable Play Store updates'")
-		elif grep -Fq "Name: Change version code" <<<"$list_patches"; then
-			patcher_args+=("-e 'Change version code'")
-		else
-			local mp; mp=$(get_morphe_patches) || return 1
-			patcher_args+=("-p '$mp' -e 'Disable Play Store updates'")
+		if [ "$build_mode" = "module" ]; then
+			if grep -Fq "Name: Disable Play Store updates" <<<"$list_patches"; then
+				patcher_args+=("-e 'Disable Play Store updates'")
+			elif grep -Fq "Name: Change version code" <<<"$list_patches"; then
+				patcher_args+=("-e 'Change version code'")
+			else
+				local mp; mp=$(get_morphe_patches) || return 1
+				patcher_args+=("-p '$mp' -e 'Disable Play Store updates'")
+			fi
 		fi
 
 		if grep -Fq -- '--striplibs' <<<"$(java 2>&1 -jar "$cli_jar" patch)"; then
@@ -883,19 +882,27 @@ build_rv() {
 		fi
 
 		local apk_output="${BUILD_DIR}/${app_name_l}-${rv_brand_f}-v${version_f}-${arch_f}.apk"
-		if [ "${NORB:-}" != true ] || { [ ! -f "$patched_apk" ] && [ ! -f "$apk_output" ]; }; then
+		if [ "${NORB:-}" != true ] || { [ ! -f "$patched_apk" ] && { [ "$build_mode" != apk ] || [ ! -f "$apk_output" ]; }; }; then
 			if ! patch_apk "$stock_apk" "$patched_apk" "${patcher_args[*]}" "${args[cli]}" "${args[ptjar]}"; then
-				epr "Building '${table}' failed!"
-				return 0
+				epr "Building '${table}' ($build_mode) failed!"
+				continue
 			fi
 		fi
 		if [ "$build_mode" = apk ]; then
-			if [ "${NORB:-}" != true ] || { [ ! -f "$patched_apk" ] && [ ! -f "$apk_output" ]; }; then
+			if [ "${NORB:-}" != true ]; then
 				mv -f "$patched_apk" "$apk_output"
-			else
+			elif [ ! -f "$apk_output" ] && [ -f "$patched_apk" ]; then
 				cp -f "$patched_apk" "$apk_output"
 			fi
 			pr "Built ${table} (non-root): '${apk_output}'"
+			if [ "$arch" = "all" ]; then
+				local arm64_tmp="${TEMP_DIR}/tmp.${app_name_l}-${rv_brand_f}-v${version_f}-arm64-v8a-apk.apk"
+				local arm64_apk_output="${BUILD_DIR}/${app_name_l}-${rv_brand_f}-v${version_f}-arm64-v8a.apk"
+				if strip_apk_arm64 "$apk_output" "$arm64_tmp"; then
+					mv -f "$arm64_tmp" "$arm64_apk_output"
+					pr "Built ${table} (non-root): '${arm64_apk_output}'"
+				fi
+			fi
 			continue
 		fi
 		local out_arches=("$arch") cur_arch cur_arch_f cur_apk cur_mpn cur_upj
