@@ -839,7 +839,8 @@ build_rv() {
 			abort unreachable
 		fi
 
-		if [ "${args[enable_update_checks]}" = "true" ] && [ "$build_mode" = "apk" ] && [ -n "${GITHUB_REPOSITORY-}" ]; then
+		if [ "${args[enable_update_checks]}" = "true" ] && [ "$build_mode" = "apk" ] &&
+			[ -n "${GITHUB_REPOSITORY-}" ] && [ -n "${NEXT_VER_CODE-}" ]; then
 			local p="$TEMP_DIR/jhc-update-check.mpp"
 			if [ ! -f $p ]; then
 				local resp dlurl
@@ -848,16 +849,8 @@ build_rv() {
 				gh_dl $p "$dlurl" >/dev/null || return 1
 			fi
 			patcher_args+=("-p '$p'")
-
-			local v
-			v=$(git tag --sort=committerdate | tail -1) || :
-			if [[ $v =~ ^[0-9]+$ ]]; then
-				v=$((v + 1))
-				patcher_args+=("-e 'j-hc Update Check'")
-				patcher_args+=("-e 'j-hc Update Check Res' -OcurrentTag='\"$v\"' -OupdateRepo='\"${GITHUB_REPOSITORY}\"'")
-			else
-				epr "'$v' is not a proper version tag"
-			fi
+			patcher_args+=("-e 'j-hc Update Check'")
+			patcher_args+=("-e 'j-hc Update Check Res' -OcurrentTag='\"${NEXT_VER_CODE}\"' -OupdateRepo='\"${GITHUB_REPOSITORY}\"'")
 		fi
 
 		if [ "$build_mode" = "module" ]; then
@@ -969,7 +962,7 @@ build_rv() {
 			popd >/dev/null || :
 			pr "Built ${table} (root): '${BUILD_DIR}/${module_output}'"
 
-			local corepatch_output="${BUILD_DIR}/${app_name_l}-${rv_brand_f}-corepatch-v${version_f}-${cur_arch_f}.apk"
+			local corepatch_output="${BUILD_DIR}/${app_name_l}-${rv_brand_f}-v${version_f}-${cur_arch_f}-corepatch.apk"
       if sig_op=$(python3 .github/apk_sig.py apply "$cur_apk" "$sig_file" "$corepatch_output" 2>&1); then
 				pr "Built ${table} (CorePatch): '${corepatch_output}'"
 			else
