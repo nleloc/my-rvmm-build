@@ -85,7 +85,10 @@ def match_app(filename: str, apps: list[dict]) -> dict | None:
 
 
 def extract_version_from_filename(filename: str) -> str:
-    m = re.search(r"-(?:nomount-module|corepatch)-v(.+?)(?:-(?:all|arm64-v8a|arm-v7a))?\.(?:zip|apk)$", filename)
+    m = re.search(
+        r"-(?:(?:nomount-module|corepatch)-)?v(\d.+?)(?:-(?:all|arm64-v8a|arm-v7a|x86_64|x86))?(?:-corepatch)?\.(?:zip|apk)$",
+        filename,
+    )
     return m.group(1) if m else ""
 
 
@@ -94,7 +97,8 @@ def filter_arm64_preferred(files: list[Path]) -> list[Path]:
     names = {p.name for p in files}
     result: list[Path] = []
     for p in files:
-        if "-all." in p.name and p.name.replace("-all.", "-arm64-v8a.", 1) in names:
+        arm64_name = re.sub(r"-all(?=(?:-corepatch)?\.(?:zip|apk)$)", "-arm64-v8a", p.name, count=1)
+        if arm64_name != p.name and arm64_name in names:
             continue
         result.append(p)
     return result
@@ -354,6 +358,7 @@ async def main() -> None:
         all_files = filter_arm64_preferred(all_files)
 
     modules = [p for p in all_files if p.name.endswith(".zip") and "nomount-module" in p.name]
+    nonroot = [p for p in all_files if p.name.endswith(".apk") and "corepatch" not in p.name]
     corepatch = [p for p in all_files if p.name.endswith(".apk") and "corepatch" in p.name]
 
     apps = load_app_configs(CONFIG_PATH)
@@ -365,7 +370,8 @@ async def main() -> None:
         entity = await client.get_input_entity(channel)
         async with ParallelUploader(client) as uploader:
             await send_batch(client, uploader, entity, "📦 RVMM-NM Modules", modules, apps, app_versions, patch_info, release_tag, repo)
-            await send_batch(client, uploader, entity, "⚡ RVMM-CorePatch APKs", corepatch, apps, app_versions, patch_info, release_tag, repo)
+            await send_batch(client, uploader, entity, "🍌 RVMM Non-Root APKs", nonroot, apps, app_versions, patch_info, release_tag, repo)
+            await send_batch(client, uploader, entity, "🍉 RVMM-CorePatch APKs", corepatch, apps, app_versions, patch_info, release_tag, repo)
     finally:
         await client.disconnect()
 
