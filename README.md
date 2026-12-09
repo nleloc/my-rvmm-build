@@ -5,7 +5,8 @@
 > Rewritten to build module/apk that support NoMount and CorePatch
 >
 > NoMount variant needs [NoMount](https://github.com/maxsteeel/nomount) to install. \
-> CorePatch variant needs [CorePatch](https://github.com/LSPosed/CorePatch)/[PMPatch](https://github.com/vova7878-modules/PMPatch) to install.
+> CorePatch variant needs [CorePatch](https://github.com/LSPosed/CorePatch)/[PMPatch](https://github.com/vova7878-modules/PMPatch) to install. \
+> Non-Root variant may require GmsCore [MicroG-RE](https://github.com/MorpheApp/MicroG-RE/releases) to work.
 
 > [!IMPORTANT]
 > **This project is NOT provided by / related to original author repo.** \
