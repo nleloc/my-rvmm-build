@@ -48,6 +48,10 @@ excluded-patches = """\
   """
 
 included-patches = "'Some Patch'"                          # whitespace seperated list of non-default patches to include. default: ""
+apk-excluded-patches = ""                                  # patches to exclude only for 'apk' (non-root) builds. default: ""
+apk-included-patches = ""                                  # patches to include only for 'apk' (non-root) builds. default: ""
+module-excluded-patches = ""                               # patches to exclude only for 'module' (NoMount/CorePatch) builds. default: ""
+module-included-patches = ""                               # patches to include only for 'module' (NoMount/CorePatch) builds. default: ""
 include-stock = "merged"                                   # 'merged', 'split' or 'disable'. default: merged
 exclusive-patches = false                                  # exclude all patches by default. default: false
 

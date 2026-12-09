@@ -85,6 +85,14 @@ for table_name in $(toml_get_table_names); do
 	if [ -n "${app_args[excluded_patches]}" ] && [[ ${app_args[excluded_patches]} != *'"'* ]]; then abort "patch names inside excluded-patches must be quoted"; fi
 	app_args[included_patches]=$(toml_get "$t" included-patches) || app_args[included_patches]=""
 	if [ -n "${app_args[included_patches]}" ] && [[ ${app_args[included_patches]} != *'"'* ]]; then abort "patch names inside included-patches must be quoted"; fi
+	app_args[apk_excluded_patches]=$(toml_get "$t" apk-excluded-patches) || app_args[apk_excluded_patches]=""
+	if [ -n "${app_args[apk_excluded_patches]}" ] && [[ ${app_args[apk_excluded_patches]} != *'"'* ]]; then abort "patch names inside apk-excluded-patches must be quoted"; fi
+	app_args[apk_included_patches]=$(toml_get "$t" apk-included-patches) || app_args[apk_included_patches]=""
+	if [ -n "${app_args[apk_included_patches]}" ] && [[ ${app_args[apk_included_patches]} != *'"'* ]]; then abort "patch names inside apk-included-patches must be quoted"; fi
+	app_args[module_excluded_patches]=$(toml_get "$t" module-excluded-patches) || app_args[module_excluded_patches]=""
+	if [ -n "${app_args[module_excluded_patches]}" ] && [[ ${app_args[module_excluded_patches]} != *'"'* ]]; then abort "patch names inside module-excluded-patches must be quoted"; fi
+	app_args[module_included_patches]=$(toml_get "$t" module-included-patches) || app_args[module_included_patches]=""
+	if [ -n "${app_args[module_included_patches]}" ] && [[ ${app_args[module_included_patches]} != *'"'* ]]; then abort "patch names inside module-included-patches must be quoted"; fi
 	app_args[exclusive_patches]=$(toml_get "$t" exclusive-patches) && vtf "${app_args[exclusive_patches]}" "exclusive-patches" || app_args[exclusive_patches]=false
 	app_args[version]=$(toml_get "$t" version) || app_args[version]="auto"
 	app_args[app_name]=$(toml_get "$t" app-name) || app_args[app_name]=$table_name

@@ -824,6 +824,8 @@ build_rv() {
 			if [ -n "$microg_patch" ]; then
 				patcher_args+=("-e \"${microg_patch}\"")
 			fi
+			if [ "${args[apk_excluded_patches]-}" ]; then patcher_args+=("$(join_args "${args[apk_excluded_patches]}" -d)"); fi
+			if [ "${args[apk_included_patches]-}" ]; then patcher_args+=("$(join_args "${args[apk_included_patches]}" -e)"); fi
 		elif [ "$build_mode" = "module" ]; then
 			if [ -n "$microg_patch" ]; then
 				patcher_args+=("-d \"${microg_patch}\"")
@@ -831,6 +833,8 @@ build_rv() {
 			if [ -n "$branding_patch" ]; then
 				patcher_args+=("-d \"${branding_patch}\"")
 			fi
+			if [ "${args[module_excluded_patches]-}" ]; then patcher_args+=("$(join_args "${args[module_excluded_patches]}" -d)"); fi
+			if [ "${args[module_included_patches]-}" ]; then patcher_args+=("$(join_args "${args[module_included_patches]}" -e)"); fi
 		else
 			abort unreachable
 		fi
