@@ -1,6 +1,6 @@
 {
   "version": "v14.46.0 (patches 1.22.1.mpp)",
-  "versionCode": 3,
-  "zipUrl": "https://github.com/nleloc/my-rvmm-build/releases/download/3/pinterest-morphe-nomount-module-v14.46.0-all.zip",
+  "versionCode": 4,
+  "zipUrl": "https://github.com/nleloc/my-rvmm-build/releases/download/4/pinterest-morphe-nomount-module-v14.46.0-arm64-v8a.zip",
   "changelog": "https://raw.githubusercontent.com/nleloc/my-rvmm-build/update/build.md"
 }
