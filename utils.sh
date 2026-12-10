@@ -884,6 +884,13 @@ build_rv() {
 				epr "Building '${table}' ($build_mode) failed!"
 				continue
 			fi
+      if [ "$arch" = "arm64-v8a" ]; then
+				local stripped_tmp="${patched_apk}.arm64"
+				if strip_apk_arm64 "$patched_apk" "$stripped_tmp"; then
+					mv -f "$stripped_tmp" "$patched_apk"
+					pr "Stripped non-arm64 libs from '${table}' ($build_mode)"
+				fi
+			fi
 		fi
 		if [ "$build_mode" = apk ]; then
 			if [ "${NORB:-}" != true ]; then
