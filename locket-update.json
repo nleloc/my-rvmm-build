@@ -1,6 +1,6 @@
 {
-  "version": "v1.247.3 (patches 1.13.2.mpp)",
-  "versionCode": 4,
-  "zipUrl": "https://github.com/nleloc/my-rvmm-build/releases/download/4/locket-morphe-nomount-module-v1.247.3-arm64-v8a.zip",
+  "version": "v2.2.0 (patches 1.14.0.mpp)",
+  "versionCode": 5,
+  "zipUrl": "https://github.com/nleloc/my-rvmm-build/releases/download/5/locket-morphe-nomount-module-v2.2.0-arm64-v8a.zip",
   "changelog": "https://raw.githubusercontent.com/nleloc/my-rvmm-build/update/build.md"
 }
