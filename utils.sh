@@ -435,7 +435,7 @@ merge_splits() {
 # -------------------- apkmirror --------------------
 apkmirror_search() {
 	local resp="$1" dpi="$2" arch="$3" apk_bundle="$4"
-	local dlurl="" node app_table emptyCheck
+	local dlurl="" fallback_url="" node app_table emptyCheck
 
 	local apparch=('universal' 'noarch' 'arm64-v8a + armeabi-v7a')
 	if [ "$arch" != "all" ]; then
@@ -456,12 +456,22 @@ apkmirror_search() {
 		if [ "$(sed -n 3p <<<"$app_table")" != "$apk_bundle" ]; then continue; fi
 		dlurl=$($HTMLQ --base https://www.apkmirror.com --attribute href "div:nth-child(1) > a:nth-child(1)" <<<"$node")
     if [[ "$dlurl" == *lite_release* || "$dlurl" == *-beta-* || "$dlurl" == *-alpha-* ]]; then continue; fi
-		if isoneof "$(sed -n 6p <<<"$app_table")" "${appdpi[@]}" &&
-			isoneof "$(sed -n 4p <<<"$app_table")" "${apparch[@]}"; then
-			echo "$dlurl"
-			return 0
+		local row_arch
+		row_arch=$(sed -n 4p <<<"$app_table")
+		if isoneof "$row_arch" "${apparch[@]}"; then
+			if isoneof "$(sed -n 6p <<<"$app_table")" "${appdpi[@]}"; then
+				echo "$dlurl"
+				return 0
+			fi
+			if [ -z "$fallback_url" ] || [ "$row_arch" = "$arch" ]; then
+				fallback_url="$dlurl"
+			fi
 		fi
 	done
+	if [ -n "$fallback_url" ]; then
+		echo "$fallback_url"
+		return 0
+	fi
 	if [ "$n" -eq 2 ] && [ "$dlurl" ]; then
 		# only one apk exists, return it
 		echo "$dlurl"
@@ -784,7 +794,13 @@ build_rv() {
 	if [ -f "${stock_apk}.apkm" ]; then
 		rm -rf "${stock_apk}-zip" || :
 		unzip -j "${stock_apk}.apkm" -d "${stock_apk}-zip" >/dev/null
-		sig_src="${stock_apk}-zip/base.apk"
+		if [ -f "${stock_apk}-zip/base.apk" ]; then
+			sig_src="${stock_apk}-zip/base.apk"
+		elif [ -f "${stock_apk}-zip/${pkg_name}.apk" ]; then
+			sig_src="${stock_apk}-zip/${pkg_name}.apk"
+		else
+			sig_src=$(find "${stock_apk}-zip" -maxdepth 1 -name '*.apk' | head -1)
+		fi
 	fi
 	if ! sig_op=$(check_sig "$sig_src" "$pkg_name" 2>&1); then
 		epr "Not building $table, apk signature mismatch '$sig_src': $sig_op"
