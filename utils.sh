@@ -65,25 +65,33 @@ java() {
 	fi
 }
 
+_parse_src() {
+	local s=${1%/}; s=${s%.git}
+	[[ $s =~ ^https?://([^/]+)/([^/]+/[^/]+)$ ]] || abort "Invalid source URL '$1' (must be https://<host>/<user>/<repo>)"
+	local h=${BASH_REMATCH[1]} r=${BASH_REMATCH[2]}
+	_web="https://${h}/${r}"
+	if [ "$h" = "github.com" ]; then _api="https://api.github.com/repos/${r}/releases"; _req="gh_req"; _slug="${r%/*}"
+	else _api="https://${h}/api/v1/repos/${r}/releases"; _req="req"; _slug="${h}_${r%/*}"; fi
+}
+
 get_prebuilts() {
 	local cli_src=$1 cli_ver=$2 patches_src=$3 patches_ver=$4
-	pr "Getting prebuilts (${patches_src%/*})" >&2
-	local cl_dir=${patches_src%/*}
-	cl_dir=${TEMP_DIR}/${cl_dir,,}-rv
-	[ -d "$cl_dir" ] || mkdir "$cl_dir"
+	_parse_src "$patches_src"
+	pr "Getting prebuilts (${_slug})" >&2
+	local cl_dir=${TEMP_DIR}/${_slug,,}-rv
+	[ -d "$cl_dir" ] || mkdir -p "$cl_dir"
 
 	for src_ver in "Patches $patches_src $patches_ver" "CLI $cli_src $cli_ver"; do
 		set -- $src_ver
 		local tag=$1 src=$2 ver=${3-}
 
-		local dir=${src%/*}
-		dir=${TEMP_DIR}/${dir,,}-rv
-		[ -d "$dir" ] || mkdir "$dir"
+		_parse_src "$src"
+		local dir=${TEMP_DIR}/${_slug,,}-rv rv_rel=$_api web_base=$_web req_fn=$_req name_ver
+		[ -d "$dir" ] || mkdir -p "$dir"
 
-		local rv_rel="https://api.github.com/repos/${src}/releases" name_ver
 		if [ "$ver" = "dev" ]; then
 			local resp
-			resp=$(gh_req "$rv_rel" -) || return 1
+			resp=$($req_fn "$rv_rel" -) || return 1
 			ver=$(jq -e -r '.[] | .tag_name' <<<"$resp" | get_highest_ver) || return 1
 		fi
 		if [ "$ver" = "latest" ]; then
@@ -111,7 +119,7 @@ get_prebuilts() {
 		fi
 		if [ -z "$file" ]; then
 			local resp asset name
-			resp=$(gh_req "$rv_rel" -) || return 1
+			resp=$($req_fn "$rv_rel" -) || return 1
 			tag_name=$(jq -r '.tag_name' <<<"$resp") || return 1
 			matches=$(jq -e '.assets | map(select(.name | (endswith("asc") or endswith("json")) | not))' <<<"$resp") || return 1
 			if [ "$(jq 'length' <<<"$matches")" -gt 1 ]; then
@@ -128,7 +136,6 @@ get_prebuilts() {
 				wpr "More than 1 asset was found for this release. Falling back to the first one found..."
 			fi
 			asset=$(jq -r ".[0]" <<<"$matches")
-			url=$(jq -r .url <<<"$asset")
 			name=$(jq -r .name <<<"$asset")
 			if [ "$tag" = "Patches" ]; then
 				local name_ext="${name##*.}"
@@ -136,7 +143,13 @@ get_prebuilts() {
 			fi
 
 			file="${dir}/${name}"
-			gh_dl "$file" "$url" >&2 || return 1
+			if [ "$req_fn" = "gh_req" ]; then
+				url=$(jq -r .url <<<"$asset")
+				gh_dl "$file" "$url" >&2 || return 1
+			else
+				url=$(jq -r '.browser_download_url // .url' <<<"$asset")
+				[ -f "$file" ] || { pr "Getting '$file' from '$url'" >&2; req "$url" "$file" >&2 || return 1; }
+			fi
 			echo "$tag: ${src}/${name}  " >>"${cl_dir}/changelog.md"
 		else
 			local grab_cl="false"
@@ -146,7 +159,7 @@ get_prebuilts() {
 		fi
 
 		if [ "$tag" = "Patches" ]; then
-			if [ "$grab_cl" = "true" ]; then echo -e "[Changelog](https://github.com/${src}/releases/tag/${tag_name})\n" >>"${cl_dir}/changelog.md"; fi
+			if [ "$grab_cl" = "true" ]; then echo -e "[Changelog](${web_base}/releases/tag/${tag_name})\n" >>"${cl_dir}/changelog.md"; fi
 			if [ "$REMOVE_RV_INTEGRATIONS_CHECKS" = "true" ]; then
 				local extensions_ext
 				extensions_ext=$(unzip -l "${file}" "extensions/shared.*" | grep -o "shared\..*") extensions_ext="${extensions_ext#*.}"
@@ -197,13 +210,14 @@ config_update() {
 			if [ "${sources["$PATCHES_SRC/$PATCHES_VER"]}" = 1 ]; then upped+=("$table_name"); fi
 		else
 			sources["$PATCHES_SRC/$PATCHES_VER"]=0
-			local rv_rel="https://api.github.com/repos/${PATCHES_SRC}/releases"
+			_parse_src "$PATCHES_SRC"
+			local rv_rel=$_api req_fn=$_req
 			if [ "$PATCHES_VER" = "dev" ]; then
-				last_patches=$(gh_req "$rv_rel" - | jq -e -r '.[0]') || continue
+				last_patches=$($req_fn "$rv_rel" - | jq -e -r '.[0]') || continue
 			elif [ "$PATCHES_VER" = "latest" ]; then
-				last_patches=$(gh_req "$rv_rel/latest" -) || continue
+				last_patches=$($req_fn "$rv_rel/latest" -) || continue
 			else
-				last_patches=$(gh_req "$rv_rel/tags/${PATCHES_VER}" -) || continue
+				last_patches=$($req_fn "$rv_rel/tags/${PATCHES_VER}" -) || continue
 			fi
 			tag_name=$(jq -e -r '.tag_name' <<<"$last_patches") || abort "config_update error: No tag name"
 			if ! last_patches=$(jq -e -r '.assets[] | select(.name | (endswith("asc") or endswith("json")) | not) | .name' <<<"$last_patches"); then
