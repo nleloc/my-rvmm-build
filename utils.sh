@@ -160,6 +160,7 @@ get_prebuilts() {
 
 		if [ "$tag" = "Patches" ]; then
 			if [ "$grab_cl" = "true" ]; then echo -e "[Changelog](${web_base}/releases/tag/${tag_name})\n" >>"${cl_dir}/changelog.md"; fi
+      zip -qd "${file}" "org/slf4j/*" >/dev/null 2>&1 || :
 			if [ "$REMOVE_RV_INTEGRATIONS_CHECKS" = "true" ]; then
 				local extensions_ext
 				extensions_ext=$(unzip -l "${file}" "extensions/shared.*" | grep -o "shared\..*") extensions_ext="${extensions_ext#*.}"
