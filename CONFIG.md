@@ -20,7 +20,7 @@ dpi = "nodpi anydpi 120-640dpi"      # dpi packages to be searched in order. def
 patches-source = "MorpheApp/morphe-patches" # where to fetch patches bundle from. default: "MorpheApp/morphe-patches"
 cli-source = "MorpheApp/morphe-cli"             # where to fetch cli from. default: "MorpheApp/morphe-cli"
 # options like cli-source can also set per app
-rv-brand = "Morphe" # rebrand from 'Morphe' to something different. default: "Morphe"
+morphe-brand = "Morphe" # rebrand from 'Morphe' to something different. default: "Morphe"
 
 patches-version = "v2.160.0" # 'latest', 'dev', or a version number. default: "latest"
 cli-version = "v5.0.0"       # 'latest', 'dev', or a version number. default: "latest"
