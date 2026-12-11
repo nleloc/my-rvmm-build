@@ -18,4 +18,3 @@ Patches: https://github.com/jasonwu1994/Gboard-patches/patches-5.0.1.mpp
 Patches: https://github.com/RookieEnough/De-Vanced/patches-1.6.6.mpp  
 Patches: https://github.com/toidicakhia/morphe-app-patches/patches-1.14.1.mpp  
 Patches: https://github.com/browzomje/browzomje-patches/patches-1.23.0.mpp  
-Patches: https://github.com/MorpheApp/morphe-patches/patches-2.5.0.mpp    
