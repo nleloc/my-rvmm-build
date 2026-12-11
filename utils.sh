@@ -509,7 +509,13 @@ dl_apkmirror() {
   apkmname=$(sed 's/-\+/-/g' <<<"$apkmname")
 	local apkm_ver="${version%%-release*}"
 	url="${url%/}/${apkmname}-${apkm_ver//./-}-release/"
-	resp=$(req "$url" -) || return 1
+	if ! resp=$(req "$url" - 2>/dev/null); then
+		local cat_resp
+		cat_resp=$(req "https://www.apkmirror.com/uploads/?appcategory=${__APKMIRROR_CAT__}" -) || return 1
+		url=$(grep -oE "href=\"/apk/[^\"]*-${apkm_ver//./-}-release/\"" <<<"$cat_resp" | head -1 | cut -d'"' -f2)
+		[ -n "$url" ] || return 1
+		resp=$(req "https://www.apkmirror.com${url}" -) || return 1
+	fi
 	node=$($HTMLQ "div.table-row.headerFont:nth-last-child(1)" -r "span:nth-child(n+3)" <<<"$resp")
 	if [ "$node" ]; then
 		for type in APK BUNDLE; do
