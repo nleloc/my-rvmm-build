@@ -31,7 +31,7 @@ def load_app_configs(config_path: Path) -> list[dict]:
     if not config_path.exists():
         return []
     data = tomllib.loads(config_path.read_text(encoding="utf-8"))
-    default_source = data.get("patches-source", "MorpheApp/morphe-patches")
+    default_source = data.get("patches-source", "https://github.com/MorpheApp/morphe-patches")
     apps = []
     for table_name, cfg in data.items():
         if not isinstance(cfg, dict):
@@ -56,12 +56,12 @@ def parse_build_md(build_md_path: Path) -> tuple[dict[str, str], dict[str, tuple
     lines = build_md_path.read_text(encoding="utf-8").splitlines()
     for i, raw in enumerate(lines):
         line = raw.strip()
-        m_patch = re.match(r"^Patches:\s+([^/\s]+/[^/\s]+)/patches-(.+?)\.[^.\s]+$", line)
+        m_patch = re.match(r"^Patches:\s+(\S+)/patches-(.+?)\.[^.\s]+$", line)
         if m_patch:
             src, ver = m_patch.group(1), m_patch.group(2)
-            tag_url = f"https://github.com/{src}/releases"
+            tag_url = f"{src.rstrip('/')}/releases" if src.startswith(("http://", "https://")) else f"https://github.com/{src}/releases"
             if i + 1 < len(lines):
-                m_cl = re.search(r"\((https://github\.com/[^)]+)\)", lines[i + 1])
+                m_cl = re.search(r"\((https?://[^)]+)\)", lines[i + 1])
                 if m_cl:
                     tag_url = m_cl.group(1)
             patch_info[src.lower()] = (src, ver, tag_url)
@@ -132,13 +132,14 @@ def build_caption(
             display_name = app["app_name"]
             app_ver = app_versions.get(key) or extract_version_from_filename(path.name)
             p_src_key = app["patches_source"].lower()
+            fallback_url = f"{app['patches_source'].rstrip('/')}/releases" if app["patches_source"].startswith(("http://", "https://")) else f"https://github.com/{app['patches_source']}/releases"
             p_src, p_ver, p_url = patch_info.get(
                 p_src_key,
-                (app["patches_source"], "?", f"https://github.com/{app['patches_source']}/releases"),
+                (app["patches_source"], "?", fallback_url),
             )
             ver_str = f" <code>v{html.escape(app_ver)}</code>" if app_ver else ""
             p_ver_str = p_ver if p_ver.startswith("v") else f"v{p_ver}"
-            p_owner = p_src.split("/", 1)[0]
+            p_owner = p_src.rstrip("/").rsplit("/", 2)[-2] if "/" in p_src else p_src
             p_label = html.escape(f"{p_owner}'s patches", quote=False)
             entries.append(
                 f"• <b>{html.escape(display_name)}</b>{ver_str}\n"
