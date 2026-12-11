@@ -16,9 +16,6 @@ Use [HMA-OSS](https://github.com/frknkrc44/HMA-OSS/releases) to hide apps from P
 Patches: https://github.com/browzomje/browzomje-patches/patches-1.23.0.mpp  
 [Changelog](https://github.com/browzomje/browzomje-patches/releases/tag/v1.23.0)
 
-Patches: https://codeberg.org/hoodles/morphe-patches/patches-1.47.1.mpp  
-[Changelog](https://codeberg.org/hoodles/morphe-patches/releases/tag/v1.47.1)
-
 Patches: https://github.com/jasonwu1994/Gboard-patches/patches-5.0.1.mpp  
 [Changelog](https://github.com/jasonwu1994/Gboard-patches/releases/tag/v5.0.1)
 
