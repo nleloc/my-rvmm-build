@@ -470,7 +470,7 @@ apkmirror_search() {
 		app_table=$($HTMLQ --text --ignore-whitespace <<<"$node")
 		if [ "$(sed -n 3p <<<"$app_table")" != "$apk_bundle" ]; then continue; fi
 		dlurl=$($HTMLQ --base https://www.apkmirror.com --attribute href "div:nth-child(1) > a:nth-child(1)" <<<"$node")
-    if [[ "$dlurl" == *lite_release* || "$dlurl" == *-beta-* || "$dlurl" == *-alpha-* ]]; then continue; fi
+    if [[ "$dlurl" == *lite_* || "$dlurl" == *[-_]beta-* || "$dlurl" == *[-_]alpha-* ]]; then continue; fi
 		local row_arch
 		row_arch=$(sed -n 4p <<<"$app_table")
 		if isoneof "$row_arch" "${apparch[@]}"; then
