@@ -1,6 +1,6 @@
 {
-  "version": "v12.48.1-prod.01 (patches 3.12.0.mpp)",
-  "versionCode": 8,
-  "zipUrl": "https://github.com/nleloc/my-rvmm-build/releases/download/8/twitter-piko-nomount-module-v12.48.1-prod.01-arm64-v8a.zip",
+  "version": "v12.50.0-prod.01 (patches dev.1.mpp)",
+  "versionCode": 9,
+  "zipUrl": "https://github.com/nleloc/my-rvmm-build/releases/download/9/twitter-piko-nomount-module-v12.50.0-prod.01-arm64-v8a.zip",
   "changelog": "https://raw.githubusercontent.com/nleloc/my-rvmm-build/update/build.md"
 }
